@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuyên Gia Tư Vấn Pháp Luật Học Đường AI - THPT Diễn Châu 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'teal-main': '#036F67',
+                        'teal-dark': '#024E48',
+                        'teal-light': '#E6F2F1',
+                        'gold-main': '#F6B23D',
+                        'gold-dark': '#C98A1E',
+                        'gold-light': '#FEF6E7',
+                        'bg-3d': '#F2F6F5',
+                        'text-main': '#16302E',
+                        'text-muted': '#536E6C',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F2F6F5;
+            color: #16302E;
+            -webkit-font-smoothing: antialiased;
+            background-image: radial-gradient(#CBDAD8 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Hệ thống khối nổi 3D (3D Tactile Box & Button) */
+        .box-3d {
+            background-color: #FFFFFF;
+            border: 2px solid #036F67;
+            border-bottom-width: 7px;
+            box-shadow: 0 10px 20px -5px rgba(3, 111, 103, 0.12);
+        }
+        .box-3d-gold {
+            background-color: #FEF6E7;
+            border: 2px solid #C98A1E;
+            border-bottom-width: 6px;
+        }
+        .box-3d-teal {
+            background-color: #E6F2F1;
+            border: 2px solid #036F67;
+            border-bottom-width: 6px;
+        }
+        .btn-3d-gold {
+            background-color: #F6B23D;
+            color: #16302E;
+            border: 2px solid #16302E;
+            border-bottom-width: 6px;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-3d-gold:hover:not(:disabled) {
+            background-color: #F8BD56;
+            transform: translateY(-1px);
+            border-bottom-width: 7px;
+        }
+        .btn-3d-gold:active:not(:disabled) {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+        }
+        .btn-3d-gold:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .btn-3d-teal {
+            background-color: #036F67;
+            color: #FFFFFF;
+            border: 2px solid #024E48;
+            border-bottom-width: 6px;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-3d-teal:hover:not(:disabled) {
+            background-color: #048279;
+            transform: translateY(-1px);
+            border-bottom-width: 7px;
+        }
+        .btn-3d-teal:active:not(:disabled) {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+        }
+        .btn-3d-white {
+            background-color: #FFFFFF;
+            color: #036F67;
+            border: 2px solid #036F67;
+            border-bottom-width: 5px;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-3d-white:hover {
+            background-color: #E6F2F1;
+            transform: translateY(-2px);
+            border-bottom-width: 7px;
+        }
+        .btn-3d-white:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+        .recording-pulse {
+            background-color: #FEE2E2 !important;
+            border-color: #DC2626 !important;
+            animation: pulseRecord 1.2s infinite;
+        }
+        @keyframes pulseRecord {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .input-3d {
+            background-color: #F8FAFA;
+            border: 2px solid #B5CECB;
+            border-top-width: 4px;
+            box-shadow: inset 0 3px 6px rgba(3, 111, 103, 0.08);
+            transition: all 0.2s ease;
+        }
+        .input-3d:focus {
+            background-color: #FFFFFF;
+            border-color: #036F67;
+            box-shadow: inset 0 2px 4px rgba(3, 111, 103, 0.12), 0 0 0 3px rgba(246, 178, 61, 0.35);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+        }
+        .loader {
+            border: 3px solid rgba(22, 48, 46, 0.2);
+            border-top: 3px solid #16302E;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .message-appear { animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen font-sans">
+
+    <!-- Thông báo nổi 3D (Thay thế alert) -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 hidden">
+        <div class="box-3d-gold px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-sm text-text-main">
+            <span id="toast-icon" class="text-lg">✅</span>
+            <span id="toast-msg">Thông báo từ hệ thống</span>
+        </div>
+    </div>
+
+    <!-- Thanh điều hướng -->
+    <header class="bg-teal-main sticky top-0 z-40 border-b-4 border-teal-dark shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-text-main text-xl shadow-sm">
+                    ⚖️
+                </div>
+                <div>
+                    <h1 class="text-sm md:text-base font-black text-white leading-tight uppercase tracking-wide">THPT Diễn Châu 4</h1>
+                    <p class="text-[10px] md:text-xs font-extrabold text-gold-main tracking-widest uppercase">Tư vấn Pháp luật AI</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex gap-3 items-center">
+                <span id="api-status-badge" class="px-3 py-1 rounded-full bg-teal-dark text-teal-light text-[11px] font-bold flex items-center gap-1.5 border border-teal-light/20">
+                    <span class="w-2 h-2 rounded-full bg-gold-main animate-pulse"></span>
+                    <span>Kết nối Google Sheet</span>
+                </span>
+                <a href="#tu-van" class="px-4 py-1.5 rounded-xl bg-gold-main text-text-main font-extrabold text-sm border-2 border-text-main border-b-4 active:translate-y-0.5 transition">Tư Vấn</a>
+                <a href="#thong-ke" class="px-4 py-1.5 rounded-xl text-white/90 hover:text-gold-main font-bold text-sm transition">Thống Kê</a>
+                <a href="#tinh-huong" class="px-4 py-1.5 rounded-xl text-white/90 hover:text-gold-main font-bold text-sm transition">Ví Dụ</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-16">
+
+        <!-- KHU VỰC TƯ VẤN CHÍNH -->
+        <section id="tu-van" class="space-y-8">
+            <div class="text-center space-y-4">
+                <h2 class="text-3xl md:text-5xl font-black text-text-main leading-tight tracking-tight">
+                    CHUYÊN GIA TƯ VẤN <br><span class="text-teal-main drop-shadow-sm">PHÁP LUẬT HỌC ĐƯỜNG AI</span>
+                </h2>
+                <div class="inline-block px-6 py-2.5 box-3d-gold rounded-2xl shadow-sm">
+                    <p class="text-text-main font-extrabold text-sm md:text-base flex items-center justify-center gap-2">
+                        <span>🌟</span>
+                        <span>Học sinh THPT Diễn Châu 4 vì một môi trường giáo dục văn minh, lành mạnh</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto box-3d rounded-[2rem] overflow-hidden">
+                <div class="bg-teal-main px-8 py-4 border-b-2 border-teal-dark flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-gold-main border border-text-main"></span>
+                        <span class="w-3 h-3 rounded-full bg-white border border-text-main"></span>
+                        <span class="w-3 h-3 rounded-full bg-teal-light border border-text-main"></span>
+                    </div>
+                    <span class="text-xs font-black text-gold-main uppercase tracking-widest">Phòng Tư Vấn Trực Tuyến 3D</span>
+                </div>
+
+                <div class="p-6 md:p-10 space-y-6">
+                    <div class="space-y-2.5">
+                        <label for="user-query" class="text-xs font-black text-teal-main uppercase tracking-[0.15em] ml-1 flex items-center gap-2">
+                            <span>✍️</span> Kể lại sự việc của bạn:
+                        </label>
+                        <textarea id="user-query" rows="5" class="w-full p-5 input-3d rounded-2xl outline-none text-text-main font-medium leading-relaxed resize-none" placeholder="Chào bạn 👋 Mình là SafeSchool AI. Bạn đang gặp chuyện gì ở trường Diễn Châu 4 hay trên mạng xã hội? Bạn có thể gõ hoặc bấm 🎤 để nói nhé!"></textarea>
+                    </div>
+
+                    <div class="flex justify-between items-center gap-4 pt-2">
+                        <button id="btn-voice" type="button" class="w-14 h-14 btn-3d-white rounded-2xl flex items-center justify-center" title="Bấm để nói tiếng Việt">
+                            <span class="text-2xl">🎤</span>
+                        </button>
+                        <button id="btn-submit" type="button" class="flex-1 py-4 px-6 btn-3d-gold font-black rounded-2xl flex items-center justify-center gap-3 text-base">
+                            <span id="btn-submit-text" class="uppercase tracking-wider">Bắt đầu tư vấn ngay</span>
+                            <div id="loader" class="loader hidden"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khu vực hiển thị kết quả 4 phần -->
+                <div id="result-area" class="hidden border-t-4 border-teal-main p-6 md:p-10 bg-teal-light/40 message-appear">
+                    <div id="ai-response" class="space-y-6">
+                        <!-- Nội dung AI được chèn vào đây -->
+                    </div>
+                    <div class="mt-8 pt-6 border-t-2 border-teal-main/20 flex flex-wrap justify-between items-center gap-4">
+                        <span class="text-xs font-bold text-text-muted">🛡️ Dữ liệu được bảo mật & lưu trữ tại THPT Diễn Châu 4</span>
+                        <button type="button" onclick="copyResponse()" class="px-5 py-2.5 btn-3d-teal rounded-xl text-xs font-extrabold uppercase tracking-wider">📋 Sao chép kết quả</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THỐNG KÊ HỌC ĐƯỜNG -->
+        <section id="thong-ke" class="grid md:grid-cols-2 gap-10 items-center box-3d p-8 md:p-10 rounded-[2rem]">
+            <div class="space-y-6">
+                <div class="w-14 h-14 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-2xl shadow-sm">📊</div>
+                <h3 class="text-2xl md:text-3xl font-black text-text-main leading-snug">
+                    Tiêu điểm giáo dục <br><span class="text-teal-main">tại THPT Diễn Châu 4</span>
+                </h3>
+                <p class="text-text-muted font-medium leading-relaxed">
+                    Chúng mình tổng hợp dữ liệu ẩn danh để giúp các bạn nhận diện sớm các rủi ro và cùng nhau xây dựng văn hóa học đường mẫu mực, không bạo lực, không tệ nạn.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-5 box-3d-teal rounded-2xl">
+                        <span class="block text-3xl font-black text-teal-main">100%</span>
+                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Bảo mật thông tin</span>
+                    </div>
+                    <div class="p-5 box-3d-gold rounded-2xl">
+                        <span class="block text-3xl font-black text-gold-dark">24/7</span>
+                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Luôn lắng nghe</span>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-container bg-white p-6 rounded-2xl border-2 border-teal-main border-b-4">
+                <canvas id="issuesChart"></canvas>
+            </div>
+        </section>
+
+        <!-- TÌNH HUỐNG MẪU -->
+        <section id="tinh-huong" class="space-y-8">
+            <div class="flex items-center gap-4">
+                <div class="h-1 bg-teal-main/20 rounded-full flex-1"></div>
+                <h3 class="px-5 py-1.5 bg-teal-main text-gold-main rounded-full text-xs font-black uppercase tracking-[0.2em] border-2 border-teal-dark">Tình huống thường gặp</h3>
+                <div class="h-1 bg-teal-main/20 rounded-full flex-1"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em bị một nhóm bạn trong trường nhắn tin xúc phạm trên nhóm Zalo và đe dọa">
+                    <div>
+                        <span class="w-12 h-12 bg-teal-light border-2 border-teal-main border-b-4 text-teal-main rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">📱</span>
+                        <span class="font-black text-text-main block mb-1 text-base">Xúc phạm mạng</span>
+                    </div>
+                    <span class="text-xs text-text-muted font-medium line-clamp-2">Hành vi bôi nhọ trên Zalo/Facebook...</span>
+                </button>
+                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em thấy một nhóm bạn tụ tập hút thuốc lá điện tử trong khu vực vệ sinh">
+                    <div>
+                        <span class="w-12 h-12 bg-gold-light border-2 border-gold-dark border-b-4 text-gold-dark rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🚬</span>
+                        <span class="font-black text-text-main block mb-1 text-base">Thuốc lá điện tử</span>
+                    </div>
+                    <span class="text-xs text-text-muted font-medium line-clamp-2">Vi phạm nội quy sử dụng Vape...</span>
+                </button>
+                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em đi xe máy 110cc đi học và lo lắng khi gặp cảnh sát giao thông">
+                    <div>
+                        <span class="w-12 h-12 bg-teal-light border-2 border-teal-main border-b-4 text-teal-main rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🛵</span>
+                        <span class="font-black text-text-main block mb-1 text-base">An toàn giao thông</span>
+                    </div>
+                    <span class="text-xs text-text-muted font-medium line-clamp-2">Quy định về độ tuổi và phân khối...</span>
+                </button>
+                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em muốn biết cách hòa giải khi mâu thuẫn tình cảm với bạn cùng lớp">
+                    <div>
+                        <span class="w-12 h-12 bg-gold-light border-2 border-gold-dark border-b-4 text-gold-dark rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🤝</span>
+                        <span class="font-black text-text-main block mb-1 text-base">Hòa giải mâu thuẫn</span>
+                    </div>
+                    <span class="text-xs text-text-muted font-medium line-clamp-2">Cách ứng xử khi có xích mích...</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-12 border-t-4 border-teal-dark bg-teal-main text-white">
+        <div class="max-w-6xl mx-auto px-4 text-center space-y-3">
+            <div class="inline-block px-4 py-1 bg-gold-main text-text-main font-black text-sm rounded-xl border-2 border-text-main border-b-4">
+                DIỄN CHÂU 4 HIGH SCHOOL
+            </div>
+            <p class="text-sm text-teal-light max-w-lg mx-auto font-medium">
+                "Nơi khơi nguồn tri thức, nuôi dưỡng tâm hồn và xây dựng tương lai an toàn cho mọi học sinh."
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Link Web App Google Apps Script mới của bạn
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx24Kwl-VGSx78EmOR1yimSErjgRPdiYD-4_HS7_sLiMa6VpcRtrcrwCO615nn3qbqCWQ/exec";
+
+        const btnSubmit = document.getElementById('btn-submit');
+        const btnSubmitText = document.getElementById('btn-submit-text');
+        const btnVoice = document.getElementById('btn-voice');
+        const userQuery = document.getElementById('user-query');
+        const resultArea = document.getElementById('result-area');
+        const aiResponse = document.getElementById('ai-response');
+        const loader = document.getElementById('loader');
+        const toastBox = document.getElementById('toast-box');
+        const toastMsg = document.getElementById('toast-msg');
+        const toastIcon = document.getElementById('toast-icon');
+
+        // Hiển thị thông báo nổi 3D
+        function showToast(message, icon = '✅') {
+            toastMsg.textContent = message;
+            toastIcon.textContent = icon;
+            toastBox.classList.remove('hidden');
+            setTimeout(() => {
+                toastBox.classList.add('hidden');
+            }, 3500);
+        }
+
+        // Gửi yêu cầu từ GitHub Pages sang Google Apps Script (doPost)
+        async function fetchAIResponse(prompt) {
+            try {
+                // Sử dụng text/plain để tránh trình duyệt gửi request OPTIONS preflight gây lỗi CORS với Google Apps Script
+                const response = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Lỗi kết nối máy chủ Google (Mã ${response.status}).`);
+                }
+
+                const res = await response.json();
+                if (res && res.success && res.data) {
+                    return res.data;
+                } else {
+                    throw new Error(res.error || 'Không nhận được phân tích hợp lệ từ Google Apps Script.');
+                }
+            } catch (err) {
+                console.error("Fetch Error:", err);
+                throw err;
+            }
+        }
+
+        // Hiển thị kết quả 4 phần theo phong cách 3D
+        function displayResponse(data) {
+            resultArea.classList.remove('hidden');
+            aiResponse.innerHTML = `
+                <div class="grid gap-5">
+                    <div class="bg-white p-6 rounded-2xl border-2 border-teal-main border-b-4 shadow-sm">
+                        <h4 class="font-black text-teal-main flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-teal-main text-white border-2 border-teal-dark rounded-xl flex items-center justify-center text-sm">📌</span> 
+                            1. Tóm tắt vấn đề
+                        </h4>
+                        <p class="text-text-main font-medium leading-relaxed">${data.summary || 'Đang cập nhật...'}</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl border-2 border-gold-dark border-b-4 shadow-sm">
+                        <h4 class="font-black text-gold-dark flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-gold-main text-text-main border-2 border-text-main rounded-xl flex items-center justify-center text-sm">⚖️</span> 
+                            2. Góc nhìn pháp luật & Nội quy
+                        </h4>
+                        <p class="text-text-main font-medium leading-relaxed">${data.legal || 'Đang phân tích...'}</p>
+                    </div>
+
+                    <div class="bg-teal-light p-6 rounded-2xl border-2 border-teal-main border-b-4 shadow-sm">
+                        <h4 class="font-black text-teal-dark flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-teal-main text-gold-main border-2 border-teal-dark rounded-xl flex items-center justify-center text-sm">🌱</span> 
+                            3. Hướng giải quyết văn minh
+                        </h4>
+                        <p class="text-text-main font-medium leading-relaxed">${data.solution || 'Đang đề xuất...'}</p>
+                    </div>
+
+                    <div class="bg-gold-light p-6 rounded-2xl border-2 border-gold-dark border-b-4 shadow-sm">
+                        <h4 class="font-black text-text-main flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-gold-main text-text-main border-2 border-text-main rounded-xl flex items-center justify-center text-sm">💡</span> 
+                            4. Lời khuyên phòng ngừa cho học sinh Diễn Châu 4
+                        </h4>
+                        <p class="text-text-main font-semibold leading-relaxed italic">${data.prevention || 'Đang tổng hợp...'}</p>
+                    </div>
+                </div>
+            `;
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Xử lý sự kiện nhấn nút Gửi
+        btnSubmit.addEventListener('click', async () => {
+            const query = userQuery.value.trim();
+            if (!query) {
+                showToast('Bạn hãy nhập tình huống cần tư vấn trước nhé!', '⚠️');
+                userQuery.focus();
+                return;
+            }
+
+            btnSubmit.disabled = true;
+            btnSubmitText.textContent = "Đang phân tích & lưu dữ liệu...";
+            loader.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+
+            try {
+                const data = await fetchAIResponse(query);
+                displayResponse(data);
+                showToast('Đã tư vấn xong và lưu vào Google Sheet!', '✅');
+            } catch (error) {
+                aiResponse.innerHTML = `
+                    <div class="p-6 box-3d-gold text-text-main rounded-2xl font-bold text-center space-y-2">
+                        <div class="text-2xl">⚠️</div>
+                        <p>${error.message || 'Không thể kết nối tới Google Sheet. Bạn kiểm tra lại quyền triển khai Web App nhé!'}</p>
+                    </div>`;
+                resultArea.classList.remove('hidden');
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmitText.textContent = "Bắt đầu tư vấn ngay";
+                loader.classList.add('hidden');
+            }
+        });
+
+        // Tích hợp nhận diện giọng nói tiếng Việt thực tế (Web Speech API)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'vi-VN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            let isRecording = false;
+
+            btnVoice.addEventListener('click', () => {
+                if (isRecording) {
+                    recognition.stop();
+                    return;
+                }
+                try {
+                    recognition.start();
+                } catch (e) {
+                    showToast('Micro đang bận, bạn thử lại sau giây lát nhé!', '🎤');
+                }
+            });
+
+            recognition.onstart = () => {
+                isRecording = true;
+                btnVoice.classList.add('recording-pulse');
+                showToast('Đang lắng nghe giọng nói của bạn...', '🎤');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userQuery.value = userQuery.value ? `${userQuery.value} ${transcript}` : transcript;
+                showToast('Đã chuyển giọng nói thành văn bản!', '✅');
+            };
+
+            recognition.onerror = () => {
+                showToast('Không nghe rõ hoặc trình duyệt chưa cấp quyền Micro.', '⚠️');
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                btnVoice.classList.remove('recording-pulse');
+            };
+        } else {
+            btnVoice.addEventListener('click', () => {
+                showToast('Trình duyệt của bạn chưa hỗ trợ nhập giọng nói, hãy gõ phím nhé!', 'ℹ️');
+                userQuery.focus();
+            });
+        }
+
+        // Xử lý các nút Tình huống mẫu
+        document.querySelectorAll('.case-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                userQuery.value = btn.getAttribute('data-case');
+                btnSubmit.click();
+            });
+        });
+
+        // Sao chép nội dung tư vấn
+        function copyResponse() {
+            const text = aiResponse.innerText;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Đã sao chép nội dung tư vấn vào bộ nhớ tạm!', '📋');
+        }
+
+        // Biểu đồ thống kê màu Xanh Teal & Vàng Gold
+        const ctx = document.getElementById('issuesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Mạng xã hội', 'Bạo lực', 'Giao thông', 'Học tập', 'Khác'],
+                datasets: [{
+                    data: [42, 23, 18, 12, 5],
+                    backgroundColor: ['#036F67', '#F6B23D', '#05968B', '#D9941E', '#7FA8A4'],
+                    borderWidth: 4,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { 
+                            boxWidth: 12, 
+                            color: '#16302E',
+                            font: { weight: 'bold', size: 11 } 
+                        } 
+                    }
+                },
+                cutout: '68%'
+            }
+        });
+    </script>
+</body>
+</html>

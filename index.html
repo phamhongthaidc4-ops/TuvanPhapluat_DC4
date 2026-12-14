@@ -72,7 +72,7 @@
             border-bottom-width: 2px;
         }
         .btn-3d-gold:disabled {
-            opacity: 0.7;
+            opacity: 0.75;
             cursor: not-allowed;
         }
         .btn-3d-teal {
@@ -255,7 +255,8 @@
                     <div id="ai-response" class="space-y-5"></div>
                     <div class="mt-7 pt-5 border-t-2 border-teal-main/20 flex flex-wrap justify-between items-center gap-3 no-print">
                         <span id="result-meta" class="text-xs font-bold text-text-muted">🛡️ Dữ liệu được bảo mật & lưu trữ tại THPT Diễn Châu 4</span>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-refresh-ai" type="button" class="hidden px-3.5 py-2.5 btn-3d-white rounded-xl text-xs font-extrabold uppercase tracking-wider" title="Gọi lại AI để nhận phân tích mới">🔄 Phân tích lại</button>
                             <button id="btn-print" type="button" class="px-4 py-2.5 btn-3d-white rounded-xl text-xs font-extrabold uppercase tracking-wider">🖨️ In / PDF</button>
                             <button id="btn-copy" type="button" class="px-4 py-2.5 btn-3d-teal rounded-xl text-xs font-extrabold uppercase tracking-wider">📋 Sao chép</button>
                         </div>
@@ -333,26 +334,33 @@
             </div>
         </section>
 
-        <!-- THỐNG KÊ HỌC ĐƯỜNG -->
+        <!-- THỐNG KÊ HỌC ĐƯỜNG THEO THỜI GIAN THỰC -->
         <section id="thong-ke" class="grid md:grid-cols-2 gap-8 md:gap-10 items-center box-3d p-6 md:p-10 rounded-[2rem]">
             <div class="space-y-5">
-                <div class="w-14 h-14 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-2xl shadow-sm">📊</div>
+                <div class="flex items-center justify-between gap-3">
+                    <div class="w-14 h-14 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-2xl shadow-sm">📊</div>
+                    <button id="btn-refresh-stats" type="button" class="px-3.5 py-2 btn-3d-white rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                        <span>🔄</span>
+                        <span>Cập nhật số liệu</span>
+                    </button>
+                </div>
                 <h3 class="text-2xl md:text-3xl font-black text-text-main leading-snug">
                     Tiêu điểm giáo dục <br><span class="text-teal-main">tại THPT Diễn Châu 4</span>
                 </h3>
-                <p class="text-text-muted text-sm md:text-base font-medium leading-relaxed">
-                    Hệ thống tổng hợp dữ liệu ẩn danh vào Google Sheet của nhà trường giúp thầy cô nhận diện sớm các vấn đề học sinh quan tâm để kịp thời đồng hành, xây dựng môi trường học đường an toàn.
+                <p id="stats-subtitle" class="text-text-muted text-sm md:text-base font-medium leading-relaxed">
+                    Biểu đồ tự động đồng bộ từ nhật ký ẩn danh trên Google Sheet của nhà trường, giúp thầy cô nhận diện sớm các chủ đề học sinh quan tâm.
                 </p>
                 <div class="grid grid-cols-2 gap-4">
                     <div class="p-4 md:p-5 box-3d-teal rounded-2xl">
-                        <span class="block text-2xl md:text-3xl font-black text-teal-main">100%</span>
-                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Bảo mật thông tin</span>
+                        <span id="stat-total-count" class="block text-2xl md:text-3xl font-black text-teal-main">--</span>
+                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Lượt tư vấn thực tế</span>
                     </div>
                     <div class="p-4 md:p-5 box-3d-gold rounded-2xl">
-                        <span class="block text-2xl md:text-3xl font-black text-gold-dark">24/7</span>
-                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Luôn lắng nghe</span>
+                        <span id="stat-top-topic" class="block text-base md:text-lg font-black text-gold-dark truncate">Đang tải...</span>
+                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Chủ đề nổi bật nhất</span>
                     </div>
                 </div>
+                <p id="stats-updated-at" class="text-[11px] font-bold text-text-muted">📡 Đang đồng bộ dữ liệu thời gian thực...</p>
             </div>
             <div class="relative h-64 md:h-72 bg-white p-5 rounded-2xl border-2 border-teal-main border-b-4">
                 <canvas id="issuesChart"></canvas>
@@ -403,6 +411,7 @@
         // Link Web App Google Apps Script của bạn
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbznCrOX5nETru3c7AkhyL2KSXMCcSKySCV5NcSWzf03u_1oeKR48ERBLv0wmhih3yWxSA/exec";
         const HISTORY_KEY = "dc4_legal_ai_history_v1";
+        const CHART_LABELS = ['Mạng xã hội', 'Bạo lực học đường', 'Giao thông', 'Nội quy & Học tập', 'Khác'];
 
         const btnSubmit = document.getElementById('btn-submit');
         const btnSubmitText = document.getElementById('btn-submit-text');
@@ -410,8 +419,10 @@
         const btnClearInput = document.getElementById('btn-clear-input');
         const btnCopy = document.getElementById('btn-copy');
         const btnPrint = document.getElementById('btn-print');
+        const btnRefreshAi = document.getElementById('btn-refresh-ai');
         const btnCheckApi = document.getElementById('btn-check-api');
         const btnRecheckBanner = document.getElementById('btn-recheck-banner');
+        const btnRefreshStats = document.getElementById('btn-refresh-stats');
         const btnClearHistory = document.getElementById('btn-clear-history');
 
         const userQuery = document.getElementById('user-query');
@@ -426,6 +437,10 @@
         const apiWarningBanner = document.getElementById('api-warning-banner');
         const apiWarningDetail = document.getElementById('api-warning-detail');
 
+        const statTotalCount = document.getElementById('stat-total-count');
+        const statTopTopic = document.getElementById('stat-top-topic');
+        const statsUpdatedAt = document.getElementById('stats-updated-at');
+
         const historySection = document.getElementById('history-section');
         const historyList = document.getElementById('history-list');
 
@@ -433,6 +448,7 @@
         const toastMsg = document.getElementById('toast-msg');
         const toastIcon = document.getElementById('toast-icon');
         let toastTimer = null;
+        let elapsedTimer = null;
 
         function showToast(message, icon = '✅') {
             toastMsg.textContent = message;
@@ -453,6 +469,59 @@
                 .replace(/'/g, '&#39;');
         }
 
+        // Khởi tạo biểu đồ thống kê màu Xanh Teal & Vàng Gold
+        const ctx = document.getElementById('issuesChart').getContext('2d');
+        const issuesChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: CHART_LABELS,
+                datasets: [{
+                    data: [42, 23, 18, 12, 5],
+                    backgroundColor: ['#036F67', '#F6B23D', '#05968B', '#D9941E', '#7FA8A4'],
+                    borderWidth: 4,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            color: '#16302E',
+                            font: { weight: 'bold', size: 11 }
+                        }
+                    }
+                },
+                cutout: '66%'
+            }
+        });
+
+        // Cập nhật biểu đồ từ dữ liệu Google Sheet thời gian thực
+        function updateChartWithStats(stats) {
+            if (!stats || typeof stats.total !== 'number') return;
+
+            statTotalCount.textContent = `${stats.total} lượt`;
+
+            if (stats.total === 0) {
+                statTopTopic.textContent = 'Chưa có dữ liệu';
+                statsUpdatedAt.textContent = '📡 Sheet NhatKyTuVan chưa có lượt hỏi nào (đang hiển thị tỷ lệ tham khảo).';
+                return;
+            }
+
+            const counts = CHART_LABELS.map(label => Number(stats.categories?.[label] || 0));
+            const maxVal = Math.max(...counts);
+            const topIdx = counts.indexOf(maxVal);
+
+            statTopTopic.textContent = maxVal > 0 ? `${CHART_LABELS[topIdx]} (${maxVal})` : 'Đang cập nhật';
+            statsUpdatedAt.textContent = `🟢 Đồng bộ trực tiếp từ Google Sheet lúc ${stats.updatedAt || new Date().toLocaleTimeString('vi-VN')}`;
+
+            issuesChart.data.datasets[0].data = counts;
+            issuesChart.update();
+        }
+
         // Cập nhật đếm ký tự
         userQuery.addEventListener('input', () => {
             charCount.textContent = `${userQuery.value.length} / 1500`;
@@ -464,13 +533,13 @@
             userQuery.focus();
         });
 
-        // Kiểm tra trạng thái API qua doGet
+        // Kiểm tra trạng thái API & lấy thống kê thời gian thực qua doGet
         async function checkApiStatus(showFeedback = false) {
             apiDot.className = 'w-2 h-2 rounded-full bg-gold-main animate-pulse shrink-0';
-            apiStatusText.textContent = 'Đang kiểm tra API...';
+            apiStatusText.textContent = 'Đang đồng bộ...';
 
             try {
-                const res = await fetch(GAS_WEB_APP_URL, { method: 'GET', redirect: 'follow' });
+                const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
                 const text = await res.text();
                 let json = null;
                 try { json = JSON.parse(text); } catch (e) {}
@@ -479,21 +548,24 @@
                     apiDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
                     apiStatusText.textContent = 'Google Sheet Sẵn sàng';
                     apiWarningBanner.classList.add('hidden');
-                    if (showFeedback) showToast('Kết nối Google Apps Script hoạt động bình thường!', '✅');
+                    if (json.stats) {
+                        updateChartWithStats(json.stats);
+                    } else {
+                        statsUpdatedAt.textContent = 'ℹ️ Backend đang chạy bản cũ chưa trả về số liệu thống kê (hãy cập nhật Code.gs mới).';
+                    }
+                    if (showFeedback) showToast('Đã đồng bộ dữ liệu thời gian thực từ Google Sheet!', '✅');
                     return true;
                 }
 
                 apiDot.className = 'w-2 h-2 rounded-full bg-red-400 shrink-0';
                 apiStatusText.textContent = 'Cần Deploy bản mới';
-                if (text.includes('No HTML file named Index')) {
-                    apiWarningDetail.innerHTML = 'Link <code>/exec</code> hiện vẫn đang chạy code cũ (lỗi <em>No HTML file named Index</em>). Bạn hãy vào Apps Script chọn <strong>Triển khai &rarr; Quản lý các bản triển khai &rarr; Chỉnh sửa &rarr; Phiên bản mới</strong> để kích hoạt <code>Code.gs</code> mới.';
-                }
                 apiWarningBanner.classList.remove('hidden');
                 if (showFeedback) showToast('Backend chưa chạy phiên bản Code.gs mới!', '⚠️');
                 return false;
             } catch (err) {
                 apiDot.className = 'w-2 h-2 rounded-full bg-red-400 shrink-0';
                 apiStatusText.textContent = 'Chưa kết nối được';
+                statsUpdatedAt.textContent = '⚠️ Chưa kết nối được Google Sheet (đang hiển thị tỷ lệ tham khảo).';
                 apiWarningBanner.classList.remove('hidden');
                 if (showFeedback) showToast('Không thể kiểm tra trạng thái API lúc này.', '⚠️');
                 return false;
@@ -502,6 +574,7 @@
 
         btnCheckApi.addEventListener('click', () => checkApiStatus(true));
         btnRecheckBanner.addEventListener('click', () => checkApiStatus(true));
+        btnRefreshStats.addEventListener('click', () => checkApiStatus(true));
 
         // Gửi yêu cầu tới Google Apps Script (doPost)
         async function fetchAIResponse(prompt) {
@@ -517,7 +590,7 @@
             const rawText = await response.text();
 
             if (rawText.includes('Script function not found: doPost')) {
-                throw new Error('Google Apps Script chưa có hàm doPost ở bản triển khai hiện tại. Hãy vào Triển khai -> Quản lý các bản triển khai -> chọn Phiên bản mới.');
+                throw new Error('Google Apps Script chưa có hàm doPost ở bản triển khai hiện tại.');
             }
             if (rawText.trim().startsWith('<!DOCTYPE html') || rawText.includes('accounts.google.com')) {
                 throw new Error('Quyền truy cập Web App chưa đặt là "Bất kỳ ai (Anyone)" hoặc bản Deploy chưa được cập nhật.');
@@ -534,46 +607,52 @@
             }
 
             if (res && res.success && res.data) {
-                return res.data;
+                return res;
             }
             throw new Error(res?.error || 'Không nhận được phân tích hợp lệ từ Google Apps Script.');
         }
 
-        // Tạo phản hồi mẫu thông minh cho chế độ Demo khi Backend chưa Deploy xong
+        // Tạo phản hồi mẫu thông minh cho chế độ Demo khi mất mạng
         function generateDemoResponse(prompt) {
             const lower = prompt.toLowerCase();
             if (lower.includes('mũ bảo hiểm') || lower.includes('giao thông') || lower.includes('xe máy') || lower.includes('cảnh sát')) {
                 return {
-                    summary: "Bạn đi học về không đội mũ bảo hiểm và khi CSGT ra hiệu lệnh dừng xe thì bạn hoảng sợ quay đầu bỏ chạy, hiện đang lo lắng bị phạt nguội và gửi thông báo về trường.",
-                    legal: "Không đội mũ bảo hiểm khi đi mô tô/xe máy/xe đạp điện là vi phạm Luật Trật tự, an toàn giao thông đường bộ. Hành vi quay đầu bỏ chạy không chấp hành hiệu lệnh của CSGT còn có thể bị xử phạt nặng hơn (lỗi không chấp hành hiệu lệnh kiểm tra) và nếu gửi thông báo về trường sẽ ảnh hưởng đến đánh giá hạnh kiểm/rèn luyện.",
-                    solution: "Trước hết bạn cần giữ bình tĩnh. Nếu có giấy báo phạt nguội gửi về gia đình hoặc trường, hãy chủ động trình bày trung thực với bố mẹ và thầy cô chủ nhiệm để nhận lỗi và nộp phạt đúng quy định. Tuyệt đối không giấu giếm hay tiếp tục điều khiển xe khi chưa đủ điều kiện, chưa đội mũ bảo hiểm.",
-                    prevention: "1. Luôn đội mũ bảo hiểm đạt chuẩn, cài quai đúng cách dù quãng đường gần.\n2. Khi gặp CSGT, luôn chấp hành hiệu lệnh dừng xe bình tĩnh — hợp tác tốt giúp bạn an toàn và tránh lỗi nặng hơn.\n3. Đi xe phù hợp độ tuổi (học sinh THPT chưa đủ tuổi/chưa có bằng lái không đi xe trên 50cc)."
-                };
-            }
-            if (lower.includes('zalo') || lower.includes('facebook') || lower.includes('tiktok') || lower.includes('xúc phạm') || lower.includes('quay lén')) {
-                return {
-                    summary: "Bạn đang bị xúc phạm, bôi nhọ hoặc sử dụng hình ảnh trái phép trên mạng xã hội gây ảnh hưởng đến tinh thần và uy tín cá nhân.",
-                    legal: "Hành vi xúc phạm danh dự, nhân phẩm người khác hoặc đăng tải hình ảnh cá nhân khi chưa được đồng ý là vi phạm Bộ luật Dân sự (quyền về hình ảnh), Luật An ninh mạng và nội quy học sinh trường THPT Diễn Châu 4.",
-                    solution: "Hãy chụp màn hình, lưu lại toàn bộ tin nhắn, đường link, bình luận làm bằng chứng; không đôi co kích động lại trên mạng. Sau đó báo ngay cho bố mẹ, giáo viên chủ nhiệm hoặc Ban Tư vấn tâm lý nhà trường để được can thiệp kịp thời.",
-                    prevention: "1. Cài đặt quyền riêng tư cho tài khoản mạng xã hội.\n2. Luôn lưu giữ chứng cứ trước khi chặn hoặc báo cáo vi phạm.\n3. Chia sẻ sớm với người lớn đáng tin cậy thay vì chịu đựng một mình."
+                    category: "Giao thông",
+                    summary: "Bạn đi học về không đội mũ bảo hiểm và khi CSGT ra hiệu lệnh dừng xe thì quay đầu bỏ chạy, hiện lo lắng bị phạt nguội gửi về trường.",
+                    legal: "Không đội mũ bảo hiểm khi đi xe máy/xe đạp điện là vi phạm Luật Trật tự, an toàn giao thông đường bộ. Hành vi quay đầu bỏ chạy không chấp hành hiệu lệnh CSGT có thể bị xử phạt nặng hơn và ảnh hưởng xếp loại rèn luyện nếu gửi về trường.",
+                    solution: "Hãy giữ bình tĩnh. Nếu có thông báo phạt nguội, chủ động trình bày trung thực với bố mẹ và thầy cô chủ nhiệm để nhận lỗi và nộp phạt đúng quy định.",
+                    prevention: "1. Luôn đội mũ bảo hiểm đạt chuẩn, cài quai đúng cách.\n2. Chấp hành hiệu lệnh CSGT bình tĩnh khi được kiểm tra.\n3. Không điều khiển xe trên 50cc khi chưa đủ tuổi và chưa có bằng lái."
                 };
             }
             return {
-                summary: `Sự việc bạn vừa chia sẻ: "${prompt.slice(0, 140)}${prompt.length > 140 ? '...' : ''}" cần được xem xét bình tĩnh trên cả góc độ quy định nhà trường và pháp luật hiện hành.`,
-                legal: "Mọi hành vi trong môi trường học đường đều được điều chỉnh bởi Nội quy trường THPT Diễn Châu 4, Luật Giáo dục và các văn bản pháp luật liên quan (An ninh mạng, Giao thông, Dân sự) nhằm bảo vệ quyền lợi và sự an toàn của học sinh.",
-                solution: "Bạn nên giữ bình tĩnh, tránh phản ứng nóng nảy làm sự việc phức tạp hơn. Hãy trao đổi thẳng thắn với giáo viên chủ nhiệm, gia đình hoặc Ban Tư vấn tâm lý nhà trường để được lắng nghe và hướng dẫn hướng giải quyết văn minh nhất.",
-                prevention: "1. Suy nghĩ kỹ hậu quả trước khi hành động hoặc phát ngôn.\n2. Chủ động tìm hiểu nội quy nhà trường và kỹ năng tự bảo vệ bản thân.\n3. Khi gặp tình huống khó, luôn tìm đến thầy cô và gia đình sớm."
+                category: "Khác",
+                summary: `Sự việc bạn vừa chia sẻ: "${prompt.slice(0, 140)}${prompt.length > 140 ? '...' : ''}" cần được xử lý bình tĩnh theo đúng nội quy và pháp luật.`,
+                legal: "Mọi hành vi trong môi trường học đường đều được điều chỉnh bởi Nội quy trường THPT Diễn Châu 4, Luật Giáo dục và các quy định pháp luật liên quan.",
+                solution: "Giữ bình tĩnh, lưu lại bằng chứng nếu có và trao đổi sớm với giáo viên chủ nhiệm, gia đình hoặc Ban Tư vấn tâm lý nhà trường.",
+                prevention: "1. Suy nghĩ kỹ hậu quả trước khi hành động.\n2. Chủ động tìm hiểu nội quy và kỹ năng tự bảo vệ.\n3. Tìm sự hỗ trợ từ thầy cô và người thân kịp thời."
             };
         }
 
-        function displayResponse(data, isDemo = false) {
+        function displayResponse(data, mode = 'live') {
             resultArea.classList.remove('hidden');
-            const badge = isDemo
-                ? '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-main text-text-main text-[11px] font-black uppercase border border-text-main">🧪 Chế độ Xem trước (Demo) - Chưa lưu lên Google Sheet</div>'
-                : '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-main text-white text-[11px] font-black uppercase">✅ Tư vấn trực tiếp từ AI & Đã lưu Google Sheet</div>';
+            let badge = '';
+            if (mode === 'demo') {
+                badge = '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-main text-text-main text-[11px] font-black uppercase border border-text-main">🧪 Chế độ Xem trước (Demo) - Chưa lưu lên Google Sheet</div>';
+                btnRefreshAi.classList.add('hidden');
+            } else if (mode === 'cached') {
+                badge = '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-dark text-gold-main text-[11px] font-black uppercase">⚡ Phản hồi tức thì từ bộ nhớ đã lưu</div>';
+                btnRefreshAi.classList.remove('hidden');
+            } else {
+                badge = '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-main text-white text-[11px] font-black uppercase">✅ Tư vấn trực tiếp từ AI & Đã lưu Google Sheet</div>';
+                btnRefreshAi.classList.add('hidden');
+            }
+
+            const categoryPill = data.category
+                ? `<span class="px-2.5 py-1 rounded-full bg-white text-teal-main border border-teal-main/40 text-[11px] font-extrabold">🏷️ ${escapeHtml(data.category)}</span>`
+                : '';
 
             aiResponse.innerHTML = `
-                <div class="flex justify-between items-center flex-wrap gap-2">${badge}</div>
+                <div class="flex justify-between items-center flex-wrap gap-2">${badge}${categoryPill}</div>
                 <div class="grid gap-4">
                     <div class="bg-white p-5 rounded-2xl border-2 border-teal-main border-b-4 shadow-sm">
                         <h4 class="font-black text-teal-main flex items-center gap-3 mb-2.5 text-xs uppercase tracking-widest">
@@ -608,7 +687,7 @@
                     </div>
                 </div>
             `;
-            resultMeta.textContent = isDemo
+            resultMeta.textContent = mode === 'demo'
                 ? 'ℹ️ Kết quả đang hiển thị ở chế độ Demo cục bộ.'
                 : '🛡️ Dữ liệu được bảo mật & lưu trữ tại THPT Diễn Châu 4';
             resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -624,9 +703,14 @@
             }
         }
 
+        function findCachedConsultation(query) {
+            const norm = query.trim().toLowerCase();
+            return loadHistory().find(item => !item.isDemo && item.query.trim().toLowerCase() === norm);
+        }
+
         function saveHistory(query, data, isDemo) {
             try {
-                const list = loadHistory();
+                const list = loadHistory().filter(item => item.query.trim().toLowerCase() !== query.trim().toLowerCase());
                 list.unshift({
                     id: Date.now(),
                     time: new Date().toLocaleString('vi-VN'),
@@ -634,7 +718,7 @@
                     data,
                     isDemo
                 });
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 6)));
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 8)));
                 renderHistory();
             } catch (e) {}
         }
@@ -663,7 +747,7 @@
                     if (found) {
                         userQuery.value = found.query;
                         charCount.textContent = `${found.query.length} / 1500`;
-                        displayResponse(found.data, found.isDemo);
+                        displayResponse(found.data, found.isDemo ? 'demo' : 'cached');
                     }
                 });
             });
@@ -675,8 +759,7 @@
             showToast('Đã xóa lịch sử tư vấn trên máy!', '🗑️');
         });
 
-        // Xử lý sự kiện nhấn nút Gửi
-        btnSubmit.addEventListener('click', async () => {
+        async function runConsultation(forceLive = false) {
             const query = userQuery.value.trim();
             if (!query) {
                 showToast('Bạn hãy nhập tình huống cần tư vấn trước nhé!', '⚠️');
@@ -684,44 +767,70 @@
                 return;
             }
 
+            if (!forceLive) {
+                const cached = findCachedConsultation(query);
+                if (cached) {
+                    displayResponse(cached.data, 'cached');
+                    showToast('Đã tải ngay kết quả từ bộ nhớ đệm!', '⚡');
+                    return;
+                }
+            }
+
             btnSubmit.disabled = true;
-            btnSubmitText.textContent = 'Đang phân tích & lưu dữ liệu...';
+            let seconds = 0;
+            btnSubmitText.textContent = 'Đang phân tích & lưu dữ liệu... (0s)';
+            if (elapsedTimer) clearInterval(elapsedTimer);
+            elapsedTimer = setInterval(() => {
+                seconds += 1;
+                btnSubmitText.textContent = `Đang phân tích & lưu dữ liệu... (${seconds}s)`;
+            }, 1000);
+
             loader.classList.remove('hidden');
             resultArea.classList.add('hidden');
 
             try {
-                const data = await fetchAIResponse(query);
-                displayResponse(data, false);
-                saveHistory(query, data, false);
-                showToast('Đã tư vấn xong và lưu vào Google Sheet!', '✅');
+                const res = await fetchAIResponse(query);
+                displayResponse(res.data, 'live');
+                saveHistory(query, res.data, false);
+                if (res.stats) {
+                    updateChartWithStats(res.stats);
+                }
+                showToast(`Đã tư vấn xong (${seconds}s) & cập nhật thống kê!`, '✅');
             } catch (error) {
                 const msg = error.message || 'Không thể kết nối tới Google Apps Script.';
                 resultArea.classList.remove('hidden');
+                btnRefreshAi.classList.add('hidden');
                 aiResponse.innerHTML = `
                     <div class="p-6 box-3d-gold text-text-main rounded-2xl font-bold text-center space-y-4">
                         <div class="text-2xl">⚠️</div>
                         <p class="text-sm md:text-base">${escapeHtml(msg)}</p>
-                        <p class="text-xs font-medium text-text-muted">Trong lúc chờ cập nhật bản Deploy trên Google Apps Script, bạn có thể xem thử bố cục tư vấn bằng nút bên dưới.</p>
+                        <p class="text-xs font-medium text-text-muted">Trong lúc chờ kiểm tra kết nối, bạn có thể xem thử bố cục tư vấn bằng nút bên dưới.</p>
                         <button id="btn-run-demo" type="button" class="px-5 py-2.5 btn-3d-teal rounded-xl text-xs font-extrabold uppercase tracking-wider">🧪 Xem thử phản hồi mẫu (Demo)</button>
                     </div>
                 `;
                 document.getElementById('btn-run-demo').addEventListener('click', () => {
                     const demoData = generateDemoResponse(query);
-                    displayResponse(demoData, true);
+                    displayResponse(demoData, 'demo');
                     saveHistory(query, demoData, true);
                     showToast('Đang hiển thị kết quả mẫu (Demo)', '🧪');
                 });
             } finally {
+                if (elapsedTimer) {
+                    clearInterval(elapsedTimer);
+                    elapsedTimer = null;
+                }
                 btnSubmit.disabled = false;
                 btnSubmitText.textContent = 'Bắt đầu tư vấn ngay';
                 loader.classList.add('hidden');
             }
-        });
+        }
 
-        // Cho phép Ctrl+Enter để gửi nhanh
+        btnSubmit.addEventListener('click', () => runConsultation(false));
+        btnRefreshAi.addEventListener('click', () => runConsultation(true));
+
         userQuery.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                btnSubmit.click();
+                runConsultation(false);
             }
         });
 
@@ -781,7 +890,7 @@
                 userQuery.value = text;
                 charCount.textContent = `${text.length} / 1500`;
                 document.getElementById('tu-van').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                btnSubmit.click();
+                runConsultation(false);
             });
         });
 
@@ -809,36 +918,6 @@
 
         btnPrint.addEventListener('click', () => {
             window.print();
-        });
-
-        // Biểu đồ thống kê màu Xanh Teal & Vàng Gold
-        const ctx = document.getElementById('issuesChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Mạng xã hội', 'Bạo lực học đường', 'Giao thông', 'Nội quy & Học tập', 'Khác'],
-                datasets: [{
-                    data: [42, 23, 18, 12, 5],
-                    backgroundColor: ['#036F67', '#F6B23D', '#05968B', '#D9941E', '#7FA8A4'],
-                    borderWidth: 4,
-                    borderColor: '#FFFFFF'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            boxWidth: 12,
-                            color: '#16302E',
-                            font: { weight: 'bold', size: 11 }
-                        }
-                    }
-                },
-                cutout: '66%'
-            }
         });
 
         // Khởi tạo khi mở trang

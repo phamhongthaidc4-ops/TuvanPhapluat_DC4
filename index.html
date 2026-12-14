@@ -356,18 +356,34 @@
                     body: JSON.stringify({ prompt: prompt })
                 });
 
+                const rawText = await response.text();
+
+                // Nếu người dùng cấu hình quyền Web App sai (chưa chọn "Bất kỳ ai / Anyone"), Google sẽ trả về trang đăng nhập HTML
+                if (rawText.trim().startsWith('<!DOCTYPE html') || rawText.includes('accounts.google.com')) {
+                    throw new Error('Quyền truy cập Web App trên Google Apps Script chưa mở cho "Bất kỳ ai (Anyone)". Hãy kiểm tra lại bước Triển khai (Deploy)!');
+                }
+
                 if (!response.ok) {
                     throw new Error(`Lỗi kết nối máy chủ Google (Mã ${response.status}).`);
                 }
 
-                const res = await response.json();
+                let res;
+                try {
+                    res = JSON.parse(rawText);
+                } catch (parseErr) {
+                    throw new Error('Phản hồi từ Google Apps Script không đúng định dạng JSON. Hãy kiểm tra lại mã Code.gs.');
+                }
+
                 if (res && res.success && res.data) {
                     return res.data;
                 } else {
-                    throw new Error(res.error || 'Không nhận được phân tích hợp lệ từ Google Apps Script.');
+                    throw new Error(res?.error || 'Không nhận được phân tích hợp lệ từ Google Apps Script.');
                 }
             } catch (err) {
                 console.error("Fetch Error:", err);
+                if (err.name === 'TypeError' && err.message.includes('fetch')) {
+                    throw new Error('Lỗi mạng hoặc trình duyệt chặn kết nối tới Google Apps Script. Hãy kiểm tra lại đường link /exec và thử lại.');
+                }
                 throw err;
             }
         }

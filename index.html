@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chuyên Gia Tư Vấn Pháp Luật Học Đường AI - THPT Diễn Châu 4</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -36,7 +39,6 @@
             background-image: radial-gradient(#CBDAD8 1px, transparent 1px);
             background-size: 24px 24px;
         }
-        /* Hệ thống khối nổi 3D (3D Tactile Box & Button) */
         .box-3d {
             background-color: #FFFFFF;
             border: 2px solid #036F67;
@@ -127,71 +129,85 @@
             border-color: #036F67;
             box-shadow: inset 0 2px 4px rgba(3, 111, 103, 0.12), 0 0 0 3px rgba(246, 178, 61, 0.35);
         }
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 250px;
-        }
         .loader {
             border: 3px solid rgba(22, 48, 46, 0.2);
             border-top: 3px solid #16302E;
             border-radius: 50%;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             animation: spin 1s linear infinite;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .message-appear { animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .message-appear { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @media print {
+            header, footer, #tinh-huong, #thong-ke, #history-section, #hotline-section, .no-print { display: none !important; }
+            body { background: #fff !important; }
+            .box-3d { border: 1px solid #ccc !important; box-shadow: none !important; }
+        }
     </style>
 </head>
 <body class="min-h-screen font-sans">
 
-    <!-- Thông báo nổi 3D (Thay thế alert) -->
-    <div id="toast-box" class="fixed bottom-6 right-6 z-50 hidden">
-        <div class="box-3d-gold px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-sm text-text-main">
-            <span id="toast-icon" class="text-lg">✅</span>
+    <!-- Thông báo nổi 3D -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm">
+        <div class="box-3d-gold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-sm text-text-main">
+            <span id="toast-icon" class="text-lg shrink-0">✅</span>
             <span id="toast-msg">Thông báo từ hệ thống</span>
         </div>
     </div>
 
     <!-- Thanh điều hướng -->
     <header class="bg-teal-main sticky top-0 z-40 border-b-4 border-teal-dark shadow-md">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-text-main text-xl shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 md:w-11 md:h-11 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-text-main text-xl shadow-sm shrink-0">
                     ⚖️
                 </div>
-                <div>
-                    <h1 class="text-sm md:text-base font-black text-white leading-tight uppercase tracking-wide">THPT Diễn Châu 4</h1>
-                    <p class="text-[10px] md:text-xs font-extrabold text-gold-main tracking-widest uppercase">Tư vấn Pháp luật AI</p>
+                <div class="min-w-0">
+                    <h1 class="text-xs sm:text-sm md:text-base font-black text-white leading-tight uppercase tracking-wide truncate">THPT Diễn Châu 4</h1>
+                    <p class="text-[10px] md:text-xs font-extrabold text-gold-main tracking-widest uppercase truncate">Tư vấn Pháp luật AI</p>
                 </div>
             </div>
-            <nav class="hidden md:flex gap-3 items-center">
-                <span id="api-status-badge" class="px-3 py-1 rounded-full bg-teal-dark text-teal-light text-[11px] font-bold flex items-center gap-1.5 border border-teal-light/20">
-                    <span class="w-2 h-2 rounded-full bg-gold-main animate-pulse"></span>
-                    <span>Kết nối Google Sheet</span>
-                </span>
-                <a href="#tu-van" class="px-4 py-1.5 rounded-xl bg-gold-main text-text-main font-extrabold text-sm border-2 border-text-main border-b-4 active:translate-y-0.5 transition">Tư Vấn</a>
-                <a href="#thong-ke" class="px-4 py-1.5 rounded-xl text-white/90 hover:text-gold-main font-bold text-sm transition">Thống Kê</a>
-                <a href="#tinh-huong" class="px-4 py-1.5 rounded-xl text-white/90 hover:text-gold-main font-bold text-sm transition">Ví Dụ</a>
-            </nav>
+
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <button id="btn-check-api" type="button" title="Bấm để kiểm tra lại kết nối Google Apps Script" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-teal-dark text-teal-light text-[11px] font-bold flex items-center gap-1.5 border border-teal-light/20 hover:border-gold-main transition">
+                    <span id="api-dot" class="w-2 h-2 rounded-full bg-gold-main animate-pulse shrink-0"></span>
+                    <span id="api-status-text" class="hidden sm:inline">Đang kiểm tra API...</span>
+                    <span class="sm:hidden">API</span>
+                </button>
+                <nav class="hidden md:flex gap-2 items-center">
+                    <a href="#tu-van" class="px-3.5 py-1.5 rounded-xl bg-gold-main text-text-main font-extrabold text-sm border-2 border-text-main border-b-4 active:translate-y-0.5 transition">Tư Vấn</a>
+                    <a href="#tinh-huong" class="px-3 py-1.5 rounded-xl text-white/90 hover:text-gold-main font-bold text-sm transition">Tình Huống</a>
+                    <a href="#thong-ke" class="px-3 py-1.5 rounded-xl text-white/90 hover:text-gold-main font-bold text-sm transition">Thống Kê</a>
+                    <a href="#hotline-section" class="px-3 py-1.5 rounded-xl text-white/90 hover:text-gold-main font-bold text-sm transition">Hỗ Trợ</a>
+                </nav>
+            </div>
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 py-10 space-y-16">
+    <main class="max-w-6xl mx-auto px-4 py-8 md:py-10 space-y-12 md:space-y-16">
+
+        <!-- Cảnh báo trạng thái Backend (chỉ hiện nếu link Apps Script chưa cập nhật Code.gs mới) -->
+        <div id="api-warning-banner" class="hidden max-w-4xl mx-auto box-3d-gold rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl shrink-0">🛠️</span>
+                <div class="text-xs md:text-sm space-y-1">
+                    <p class="font-black text-text-main">Link Google Apps Script hiện chưa cập nhật bản triển khai (Deploy) mới</p>
+                    <p id="api-warning-detail" class="text-text-main/80 font-medium">Hệ thống vẫn cho phép bạn gõ tình huống và thử nghiệm giao diện bằng chế độ <strong>Xem trước (Demo)</strong> trong lúc chờ cập nhật Backend.</p>
+                </div>
+            </div>
+            <button id="btn-recheck-banner" type="button" class="px-4 py-2 btn-3d-white rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0">🔄 Kiểm tra lại</button>
+        </div>
 
         <!-- KHU VỰC TƯ VẤN CHÍNH -->
-        <section id="tu-van" class="space-y-8">
+        <section id="tu-van" class="space-y-7">
             <div class="text-center space-y-4">
-                <h2 class="text-3xl md:text-5xl font-black text-text-main leading-tight tracking-tight">
+                <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-text-main leading-tight tracking-tight">
                     CHUYÊN GIA TƯ VẤN <br><span class="text-teal-main drop-shadow-sm">PHÁP LUẬT HỌC ĐƯỜNG AI</span>
                 </h2>
-                <div class="inline-block px-6 py-2.5 box-3d-gold rounded-2xl shadow-sm">
-                    <p class="text-text-main font-extrabold text-sm md:text-base flex items-center justify-center gap-2">
+                <div class="inline-block px-5 py-2.5 box-3d-gold rounded-2xl shadow-sm">
+                    <p class="text-text-main font-extrabold text-xs sm:text-sm md:text-base flex items-center justify-center gap-2">
                         <span>🌟</span>
                         <span>Học sinh THPT Diễn Châu 4 vì một môi trường giáo dục văn minh, lành mạnh</span>
                     </p>
@@ -199,28 +215,35 @@
             </div>
 
             <div class="max-w-3xl mx-auto box-3d rounded-[2rem] overflow-hidden">
-                <div class="bg-teal-main px-8 py-4 border-b-2 border-teal-dark flex items-center justify-between">
+                <div class="bg-teal-main px-6 md:px-8 py-4 border-b-2 border-teal-dark flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="w-3 h-3 rounded-full bg-gold-main border border-text-main"></span>
                         <span class="w-3 h-3 rounded-full bg-white border border-text-main"></span>
                         <span class="w-3 h-3 rounded-full bg-teal-light border border-text-main"></span>
                     </div>
-                    <span class="text-xs font-black text-gold-main uppercase tracking-widest">Phòng Tư Vấn Trực Tuyến 3D</span>
+                    <span class="text-[11px] md:text-xs font-black text-gold-main uppercase tracking-widest">Phòng Tư Vấn Trực Tuyến 3D</span>
                 </div>
 
-                <div class="p-6 md:p-10 space-y-6">
-                    <div class="space-y-2.5">
-                        <label for="user-query" class="text-xs font-black text-teal-main uppercase tracking-[0.15em] ml-1 flex items-center gap-2">
-                            <span>✍️</span> Kể lại sự việc của bạn:
-                        </label>
-                        <textarea id="user-query" rows="5" class="w-full p-5 input-3d rounded-2xl outline-none text-text-main font-medium leading-relaxed resize-none" placeholder="Chào bạn 👋 Mình là SafeSchool AI. Bạn đang gặp chuyện gì ở trường Diễn Châu 4 hay trên mạng xã hội? Bạn có thể gõ hoặc bấm 🎤 để nói nhé!"></textarea>
+                <div class="p-5 sm:p-7 md:p-9 space-y-5">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="user-query" class="text-xs font-black text-teal-main uppercase tracking-[0.12em] flex items-center gap-2">
+                                <span>✍️</span> Kể lại sự việc của bạn:
+                            </label>
+                            <button id="btn-clear-input" type="button" class="text-xs font-bold text-text-muted hover:text-teal-main transition">Xóa chữ</button>
+                        </div>
+                        <textarea id="user-query" rows="5" maxlength="1500" class="w-full p-4 md:p-5 input-3d rounded-2xl outline-none text-text-main text-sm md:text-base font-medium leading-relaxed resize-none" placeholder="Chào bạn 👋 Mình là SafeSchool AI. Bạn đang gặp chuyện gì ở trường THPT Diễn Châu 4 hay trên mạng xã hội? Bạn có thể gõ hoặc bấm 🎤 để nói nhé!"></textarea>
+                        <div class="flex justify-between items-center text-[11px] font-semibold text-text-muted px-1">
+                            <span>🔒 Tư vấn ẩn danh, thân thiện, không phán xét</span>
+                            <span id="char-count">0 / 1500</span>
+                        </div>
                     </div>
 
-                    <div class="flex justify-between items-center gap-4 pt-2">
-                        <button id="btn-voice" type="button" class="w-14 h-14 btn-3d-white rounded-2xl flex items-center justify-center" title="Bấm để nói tiếng Việt">
+                    <div class="flex flex-wrap sm:flex-nowrap justify-between items-center gap-3 pt-1">
+                        <button id="btn-voice" type="button" class="w-14 h-14 btn-3d-white rounded-2xl flex items-center justify-center shrink-0" title="Bấm để nói tiếng Việt">
                             <span class="text-2xl">🎤</span>
                         </button>
-                        <button id="btn-submit" type="button" class="flex-1 py-4 px-6 btn-3d-gold font-black rounded-2xl flex items-center justify-center gap-3 text-base">
+                        <button id="btn-submit" type="button" class="flex-1 py-4 px-6 btn-3d-gold font-black rounded-2xl flex items-center justify-center gap-3 text-sm md:text-base">
                             <span id="btn-submit-text" class="uppercase tracking-wider">Bắt đầu tư vấn ngay</span>
                             <div id="loader" class="loader hidden"></div>
                         </button>
@@ -228,89 +251,147 @@
                 </div>
 
                 <!-- Khu vực hiển thị kết quả 4 phần -->
-                <div id="result-area" class="hidden border-t-4 border-teal-main p-6 md:p-10 bg-teal-light/40 message-appear">
-                    <div id="ai-response" class="space-y-6">
-                        <!-- Nội dung AI được chèn vào đây -->
-                    </div>
-                    <div class="mt-8 pt-6 border-t-2 border-teal-main/20 flex flex-wrap justify-between items-center gap-4">
-                        <span class="text-xs font-bold text-text-muted">🛡️ Dữ liệu được bảo mật & lưu trữ tại THPT Diễn Châu 4</span>
-                        <button type="button" onclick="copyResponse()" class="px-5 py-2.5 btn-3d-teal rounded-xl text-xs font-extrabold uppercase tracking-wider">📋 Sao chép kết quả</button>
+                <div id="result-area" class="hidden border-t-4 border-teal-main p-5 sm:p-7 md:p-9 bg-teal-light/40 message-appear">
+                    <div id="ai-response" class="space-y-5"></div>
+                    <div class="mt-7 pt-5 border-t-2 border-teal-main/20 flex flex-wrap justify-between items-center gap-3 no-print">
+                        <span id="result-meta" class="text-xs font-bold text-text-muted">🛡️ Dữ liệu được bảo mật & lưu trữ tại THPT Diễn Châu 4</span>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-print" type="button" class="px-4 py-2.5 btn-3d-white rounded-xl text-xs font-extrabold uppercase tracking-wider">🖨️ In / PDF</button>
+                            <button id="btn-copy" type="button" class="px-4 py-2.5 btn-3d-teal rounded-xl text-xs font-extrabold uppercase tracking-wider">📋 Sao chép</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- THỐNG KÊ HỌC ĐƯỜNG -->
-        <section id="thong-ke" class="grid md:grid-cols-2 gap-10 items-center box-3d p-8 md:p-10 rounded-[2rem]">
-            <div class="space-y-6">
-                <div class="w-14 h-14 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-2xl shadow-sm">📊</div>
-                <h3 class="text-2xl md:text-3xl font-black text-text-main leading-snug">
-                    Tiêu điểm giáo dục <br><span class="text-teal-main">tại THPT Diễn Châu 4</span>
+        <!-- LỊCH SỬ TƯ VẤN TRÊN THIẾT BỊ -->
+        <section id="history-section" class="hidden max-w-3xl mx-auto box-3d rounded-[2rem] p-6 md:p-8 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="text-base md:text-lg font-black text-text-main flex items-center gap-2">
+                    <span>🗂️</span> Nhật ký tư vấn gần đây trên máy của bạn
                 </h3>
-                <p class="text-text-muted font-medium leading-relaxed">
-                    Chúng mình tổng hợp dữ liệu ẩn danh để giúp các bạn nhận diện sớm các rủi ro và cùng nhau xây dựng văn hóa học đường mẫu mực, không bạo lực, không tệ nạn.
-                </p>
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="p-5 box-3d-teal rounded-2xl">
-                        <span class="block text-3xl font-black text-teal-main">100%</span>
-                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Bảo mật thông tin</span>
-                    </div>
-                    <div class="p-5 box-3d-gold rounded-2xl">
-                        <span class="block text-3xl font-black text-gold-dark">24/7</span>
-                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Luôn lắng nghe</span>
-                    </div>
-                </div>
+                <button id="btn-clear-history" type="button" class="text-xs font-bold text-red-600 hover:underline">Xóa lịch sử</button>
             </div>
-            <div class="chart-container bg-white p-6 rounded-2xl border-2 border-teal-main border-b-4">
-                <canvas id="issuesChart"></canvas>
-            </div>
+            <div id="history-list" class="grid gap-3"></div>
         </section>
 
         <!-- TÌNH HUỐNG MẪU -->
-        <section id="tinh-huong" class="space-y-8">
+        <section id="tinh-huong" class="space-y-6">
             <div class="flex items-center gap-4">
                 <div class="h-1 bg-teal-main/20 rounded-full flex-1"></div>
                 <h3 class="px-5 py-1.5 bg-teal-main text-gold-main rounded-full text-xs font-black uppercase tracking-[0.2em] border-2 border-teal-dark">Tình huống thường gặp</h3>
                 <div class="h-1 bg-teal-main/20 rounded-full flex-1"></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em bị một nhóm bạn trong trường nhắn tin xúc phạm trên nhóm Zalo và đe dọa">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <button type="button" class="case-btn group p-5 btn-3d-white rounded-3xl text-left flex flex-col justify-between gap-3" data-case="Em bị một nhóm bạn trong trường nhắn tin xúc phạm trên nhóm Zalo và đe dọa">
                     <div>
-                        <span class="w-12 h-12 bg-teal-light border-2 border-teal-main border-b-4 text-teal-main rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">📱</span>
-                        <span class="font-black text-text-main block mb-1 text-base">Xúc phạm mạng</span>
+                        <span class="w-11 h-11 bg-teal-light border-2 border-teal-main border-b-4 text-teal-main rounded-2xl flex items-center justify-center text-xl mb-3 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">📱</span>
+                        <span class="font-black text-text-main block mb-1 text-base">Xúc phạm trên mạng</span>
                     </div>
-                    <span class="text-xs text-text-muted font-medium line-clamp-2">Hành vi bôi nhọ trên Zalo/Facebook...</span>
+                    <span class="text-xs text-text-muted font-medium">Hành vi bôi nhọ, đe dọa trên Zalo/Facebook...</span>
                 </button>
-                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em thấy một nhóm bạn tụ tập hút thuốc lá điện tử trong khu vực vệ sinh">
+
+                <button type="button" class="case-btn group p-5 btn-3d-white rounded-3xl text-left flex flex-col justify-between gap-3" data-case="Em thấy một nhóm bạn tụ tập hút thuốc lá điện tử trong khu vực vệ sinh">
                     <div>
-                        <span class="w-12 h-12 bg-gold-light border-2 border-gold-dark border-b-4 text-gold-dark rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🚬</span>
+                        <span class="w-11 h-11 bg-gold-light border-2 border-gold-dark border-b-4 text-gold-dark rounded-2xl flex items-center justify-center text-xl mb-3 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🚬</span>
                         <span class="font-black text-text-main block mb-1 text-base">Thuốc lá điện tử</span>
                     </div>
-                    <span class="text-xs text-text-muted font-medium line-clamp-2">Vi phạm nội quy sử dụng Vape...</span>
+                    <span class="text-xs text-text-muted font-medium">Vi phạm nội quy sử dụng Vape trong trường...</span>
                 </button>
-                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em đi xe máy 110cc đi học và lo lắng khi gặp cảnh sát giao thông">
+
+                <button type="button" class="case-btn group p-5 btn-3d-white rounded-3xl text-left flex flex-col justify-between gap-3" data-case="Tôi bị cảnh sát giao thông vẫy lại do không đội mũ bảo hiểm trên đường đi học về nhưng tôi lại quay đầu bỏ chạy. Giờ tôi sợ bị truy từ biển số xe và gửi lên trường. Tôi phải làm sao?">
                     <div>
-                        <span class="w-12 h-12 bg-teal-light border-2 border-teal-main border-b-4 text-teal-main rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🛵</span>
+                        <span class="w-11 h-11 bg-teal-light border-2 border-teal-main border-b-4 text-teal-main rounded-2xl flex items-center justify-center text-xl mb-3 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🛵</span>
                         <span class="font-black text-text-main block mb-1 text-base">An toàn giao thông</span>
                     </div>
-                    <span class="text-xs text-text-muted font-medium line-clamp-2">Quy định về độ tuổi và phân khối...</span>
+                    <span class="text-xs text-text-muted font-medium">Lỗi không đội mũ bảo hiểm, bỏ chạy khi CSGT ra hiệu...</span>
                 </button>
-                <button type="button" class="case-btn group p-6 btn-3d-white rounded-3xl text-left flex flex-col justify-between" data-case="Em muốn biết cách hòa giải khi mâu thuẫn tình cảm với bạn cùng lớp">
+
+                <button type="button" class="case-btn group p-5 btn-3d-white rounded-3xl text-left flex flex-col justify-between gap-3" data-case="Em muốn biết cách hòa giải khi mâu thuẫn tình cảm với bạn cùng lớp">
                     <div>
-                        <span class="w-12 h-12 bg-gold-light border-2 border-gold-dark border-b-4 text-gold-dark rounded-2xl flex items-center justify-center text-xl mb-4 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🤝</span>
+                        <span class="w-11 h-11 bg-gold-light border-2 border-gold-dark border-b-4 text-gold-dark rounded-2xl flex items-center justify-center text-xl mb-3 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🤝</span>
                         <span class="font-black text-text-main block mb-1 text-base">Hòa giải mâu thuẫn</span>
                     </div>
-                    <span class="text-xs text-text-muted font-medium line-clamp-2">Cách ứng xử khi có xích mích...</span>
+                    <span class="text-xs text-text-muted font-medium">Cách ứng xử văn minh khi có xích mích bạn bè...</span>
                 </button>
+
+                <button type="button" class="case-btn group p-5 btn-3d-white rounded-3xl text-left flex flex-col justify-between gap-3" data-case="Có bạn quay lén clip em bị ngã rồi đăng lên TikTok chế giễu khiến em rất xấu hổ">
+                    <div>
+                        <span class="w-11 h-11 bg-teal-light border-2 border-teal-main border-b-4 text-teal-main rounded-2xl flex items-center justify-center text-xl mb-3 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🎥</span>
+                        <span class="font-black text-text-main block mb-1 text-base">Quyền hình ảnh cá nhân</span>
+                    </div>
+                    <span class="text-xs text-text-muted font-medium">Quay lén, đăng clip bôi nhọ lên TikTok...</span>
+                </button>
+
+                <button type="button" class="case-btn group p-5 btn-3d-white rounded-3xl text-left flex flex-col justify-between gap-3" data-case="Em bị bạn lớp khác hẹn ra cổng trường để giải quyết mâu thuẫn sau giờ tan học">
+                    <div>
+                        <span class="w-11 h-11 bg-gold-light border-2 border-gold-dark border-b-4 text-gold-dark rounded-2xl flex items-center justify-center text-xl mb-3 group-hover:bg-gold-main group-hover:text-text-main group-hover:border-text-main transition">🛡️</span>
+                        <span class="font-black text-text-main block mb-1 text-base">Phòng tránh bạo lực</span>
+                    </div>
+                    <span class="text-xs text-text-muted font-medium">Cách xử lý an toàn khi bị đe dọa hẹn đánh...</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- THỐNG KÊ HỌC ĐƯỜNG -->
+        <section id="thong-ke" class="grid md:grid-cols-2 gap-8 md:gap-10 items-center box-3d p-6 md:p-10 rounded-[2rem]">
+            <div class="space-y-5">
+                <div class="w-14 h-14 bg-gold-main border-2 border-text-main border-b-4 rounded-2xl flex items-center justify-center text-2xl shadow-sm">📊</div>
+                <h3 class="text-2xl md:text-3xl font-black text-text-main leading-snug">
+                    Tiêu điểm giáo dục <br><span class="text-teal-main">tại THPT Diễn Châu 4</span>
+                </h3>
+                <p class="text-text-muted text-sm md:text-base font-medium leading-relaxed">
+                    Hệ thống tổng hợp dữ liệu ẩn danh vào Google Sheet của nhà trường giúp thầy cô nhận diện sớm các vấn đề học sinh quan tâm để kịp thời đồng hành, xây dựng môi trường học đường an toàn.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 md:p-5 box-3d-teal rounded-2xl">
+                        <span class="block text-2xl md:text-3xl font-black text-teal-main">100%</span>
+                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Bảo mật thông tin</span>
+                    </div>
+                    <div class="p-4 md:p-5 box-3d-gold rounded-2xl">
+                        <span class="block text-2xl md:text-3xl font-black text-gold-dark">24/7</span>
+                        <span class="text-[11px] font-extrabold text-text-main uppercase tracking-wider">Luôn lắng nghe</span>
+                    </div>
+                </div>
+            </div>
+            <div class="relative h-64 md:h-72 bg-white p-5 rounded-2xl border-2 border-teal-main border-b-4">
+                <canvas id="issuesChart"></canvas>
+            </div>
+        </section>
+
+        <!-- KÊNH HỖ TRỢ KHẨN CẤP -->
+        <section id="hotline-section" class="box-3d-teal rounded-[2rem] p-6 md:p-8 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <h3 class="text-lg md:text-xl font-black text-teal-dark flex items-center gap-2">
+                    <span>📞</span> Kênh hỗ trợ khẩn cấp & Đồng hành cùng học sinh
+                </h3>
+                <span class="text-xs font-bold text-teal-main">Đừng im lặng khi bạn cần giúp đỡ!</span>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-2xl border-2 border-teal-main/40">
+                    <p class="text-xs font-black text-teal-main uppercase">Tại trường học</p>
+                    <p class="font-bold text-text-main mt-1">GVCN & Ban Tư vấn tâm lý THPT Diễn Châu 4</p>
+                    <p class="text-xs text-text-muted mt-1">Liên hệ trực tiếp phòng Đoàn trường hoặc thầy cô chủ nhiệm.</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border-2 border-gold-dark/50">
+                    <p class="text-xs font-black text-gold-dark uppercase">Tổng đài Quốc gia</p>
+                    <p class="font-black text-xl text-text-main mt-1">111</p>
+                    <p class="text-xs text-text-muted mt-1">Tổng đài Bảo vệ trẻ em & học sinh (Miễn phí 24/7).</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border-2 border-teal-main/40">
+                    <p class="text-xs font-black text-teal-main uppercase">Khẩn cấp an ninh</p>
+                    <p class="font-black text-xl text-text-main mt-1">113</p>
+                    <p class="text-xs text-text-muted mt-1">Hỗ trợ ngay lập tức khi có đe dọa an toàn thân thể.</p>
+                </div>
             </div>
         </section>
 
     </main>
 
-    <footer class="py-12 border-t-4 border-teal-dark bg-teal-main text-white">
+    <footer class="py-10 border-t-4 border-teal-dark bg-teal-main text-white mt-10">
         <div class="max-w-6xl mx-auto px-4 text-center space-y-3">
             <div class="inline-block px-4 py-1 bg-gold-main text-text-main font-black text-sm rounded-xl border-2 border-text-main border-b-4">
-                DIỄN CHÂU 4 HIGH SCHOOL
+                THPT DIỄN CHÂU 4 - NGHỆ AN
             </div>
             <p class="text-sm text-teal-light max-w-lg mx-auto font-medium">
                 "Nơi khơi nguồn tri thức, nuôi dưỡng tâm hồn và xây dựng tương lai an toàn cho mọi học sinh."
@@ -319,115 +400,280 @@
     </footer>
 
     <script>
-        // Link Web App Google Apps Script mới nhất của bạn
+        // Link Web App Google Apps Script của bạn
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx24Kwl-VGSx78EmOR1yimSErjgRPdiYD-4_HS7_sLiMa6VpcRtrcrwCO615nn3qbqCWQ/exec";
+        const HISTORY_KEY = "dc4_legal_ai_history_v1";
 
         const btnSubmit = document.getElementById('btn-submit');
         const btnSubmitText = document.getElementById('btn-submit-text');
         const btnVoice = document.getElementById('btn-voice');
+        const btnClearInput = document.getElementById('btn-clear-input');
+        const btnCopy = document.getElementById('btn-copy');
+        const btnPrint = document.getElementById('btn-print');
+        const btnCheckApi = document.getElementById('btn-check-api');
+        const btnRecheckBanner = document.getElementById('btn-recheck-banner');
+        const btnClearHistory = document.getElementById('btn-clear-history');
+
         const userQuery = document.getElementById('user-query');
+        const charCount = document.getElementById('char-count');
         const resultArea = document.getElementById('result-area');
         const aiResponse = document.getElementById('ai-response');
+        const resultMeta = document.getElementById('result-meta');
         const loader = document.getElementById('loader');
+
+        const apiDot = document.getElementById('api-dot');
+        const apiStatusText = document.getElementById('api-status-text');
+        const apiWarningBanner = document.getElementById('api-warning-banner');
+        const apiWarningDetail = document.getElementById('api-warning-detail');
+
+        const historySection = document.getElementById('history-section');
+        const historyList = document.getElementById('history-list');
+
         const toastBox = document.getElementById('toast-box');
         const toastMsg = document.getElementById('toast-msg');
         const toastIcon = document.getElementById('toast-icon');
+        let toastTimer = null;
 
-        // Hiển thị thông báo nổi 3D
         function showToast(message, icon = '✅') {
             toastMsg.textContent = message;
             toastIcon.textContent = icon;
             toastBox.classList.remove('hidden');
-            setTimeout(() => {
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 toastBox.classList.add('hidden');
             }, 3500);
         }
 
-        // Gửi yêu cầu từ GitHub Pages sang Google Apps Script (doPost)
-        async function fetchAIResponse(prompt) {
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Cập nhật đếm ký tự
+        userQuery.addEventListener('input', () => {
+            charCount.textContent = `${userQuery.value.length} / 1500`;
+        });
+
+        btnClearInput.addEventListener('click', () => {
+            userQuery.value = '';
+            charCount.textContent = '0 / 1500';
+            userQuery.focus();
+        });
+
+        // Kiểm tra trạng thái API qua doGet
+        async function checkApiStatus(showFeedback = false) {
+            apiDot.className = 'w-2 h-2 rounded-full bg-gold-main animate-pulse shrink-0';
+            apiStatusText.textContent = 'Đang kiểm tra API...';
+
             try {
-                // Sử dụng text/plain để tránh trình duyệt gửi request OPTIONS preflight gây lỗi CORS với Google Apps Script
-                const response = await fetch(GAS_WEB_APP_URL, {
-                    method: 'POST',
-                    redirect: 'follow',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8'
-                    },
-                    body: JSON.stringify({ prompt: prompt })
-                });
+                const res = await fetch(GAS_WEB_APP_URL, { method: 'GET', redirect: 'follow' });
+                const text = await res.text();
+                let json = null;
+                try { json = JSON.parse(text); } catch (e) {}
 
-                const rawText = await response.text();
-
-                // Nếu người dùng cấu hình quyền Web App sai (chưa chọn "Bất kỳ ai / Anyone"), Google sẽ trả về trang đăng nhập HTML
-                if (rawText.trim().startsWith('<!DOCTYPE html') || rawText.includes('accounts.google.com')) {
-                    throw new Error('Quyền truy cập Web App trên Google Apps Script chưa mở cho "Bất kỳ ai (Anyone)". Hãy kiểm tra lại bước Triển khai (Deploy)!');
+                if (json && json.status === 'online') {
+                    apiDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                    apiStatusText.textContent = 'Google Sheet Sẵn sàng';
+                    apiWarningBanner.classList.add('hidden');
+                    if (showFeedback) showToast('Kết nối Google Apps Script hoạt động bình thường!', '✅');
+                    return true;
                 }
 
-                if (!response.ok) {
-                    throw new Error(`Lỗi kết nối máy chủ Google (Mã ${response.status}).`);
+                apiDot.className = 'w-2 h-2 rounded-full bg-red-400 shrink-0';
+                apiStatusText.textContent = 'Cần Deploy bản mới';
+                if (text.includes('No HTML file named Index')) {
+                    apiWarningDetail.innerHTML = 'Link <code>/exec</code> hiện vẫn đang chạy code cũ (lỗi <em>No HTML file named Index</em>). Bạn hãy vào Apps Script chọn <strong>Triển khai &rarr; Quản lý các bản triển khai &rarr; Chỉnh sửa &rarr; Phiên bản mới</strong> để kích hoạt <code>Code.gs</code> mới.';
                 }
-
-                let res;
-                try {
-                    res = JSON.parse(rawText);
-                } catch (parseErr) {
-                    throw new Error('Phản hồi từ Google Apps Script không đúng định dạng JSON. Hãy kiểm tra lại mã Code.gs.');
-                }
-
-                if (res && res.success && res.data) {
-                    return res.data;
-                } else {
-                    throw new Error(res?.error || 'Không nhận được phân tích hợp lệ từ Google Apps Script.');
-                }
+                apiWarningBanner.classList.remove('hidden');
+                if (showFeedback) showToast('Backend chưa chạy phiên bản Code.gs mới!', '⚠️');
+                return false;
             } catch (err) {
-                console.error("Fetch Error:", err);
-                if (err.name === 'TypeError' && err.message.includes('fetch')) {
-                    throw new Error('Lỗi mạng hoặc trình duyệt chặn kết nối tới Google Apps Script. Hãy kiểm tra lại đường link /exec và thử lại.');
-                }
-                throw err;
+                apiDot.className = 'w-2 h-2 rounded-full bg-red-400 shrink-0';
+                apiStatusText.textContent = 'Chưa kết nối được';
+                apiWarningBanner.classList.remove('hidden');
+                if (showFeedback) showToast('Không thể kiểm tra trạng thái API lúc này.', '⚠️');
+                return false;
             }
         }
 
-        // Hiển thị kết quả 4 phần theo phong cách 3D
-        function displayResponse(data) {
+        btnCheckApi.addEventListener('click', () => checkApiStatus(true));
+        btnRecheckBanner.addEventListener('click', () => checkApiStatus(true));
+
+        // Gửi yêu cầu tới Google Apps Script (doPost)
+        async function fetchAIResponse(prompt) {
+            const response = await fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify({ prompt: prompt })
+            });
+
+            const rawText = await response.text();
+
+            if (rawText.includes('Script function not found: doPost')) {
+                throw new Error('Google Apps Script chưa có hàm doPost ở bản triển khai hiện tại. Hãy vào Triển khai -> Quản lý các bản triển khai -> chọn Phiên bản mới.');
+            }
+            if (rawText.trim().startsWith('<!DOCTYPE html') || rawText.includes('accounts.google.com')) {
+                throw new Error('Quyền truy cập Web App chưa đặt là "Bất kỳ ai (Anyone)" hoặc bản Deploy chưa được cập nhật.');
+            }
+            if (!response.ok) {
+                throw new Error(`Lỗi kết nối máy chủ Google (Mã ${response.status}).`);
+            }
+
+            let res;
+            try {
+                res = JSON.parse(rawText);
+            } catch (parseErr) {
+                throw new Error('Phản hồi từ Google Apps Script không đúng định dạng JSON.');
+            }
+
+            if (res && res.success && res.data) {
+                return res.data;
+            }
+            throw new Error(res?.error || 'Không nhận được phân tích hợp lệ từ Google Apps Script.');
+        }
+
+        // Tạo phản hồi mẫu thông minh cho chế độ Demo khi Backend chưa Deploy xong
+        function generateDemoResponse(prompt) {
+            const lower = prompt.toLowerCase();
+            if (lower.includes('mũ bảo hiểm') || lower.includes('giao thông') || lower.includes('xe máy') || lower.includes('cảnh sát')) {
+                return {
+                    summary: "Bạn đi học về không đội mũ bảo hiểm và khi CSGT ra hiệu lệnh dừng xe thì bạn hoảng sợ quay đầu bỏ chạy, hiện đang lo lắng bị phạt nguội và gửi thông báo về trường.",
+                    legal: "Không đội mũ bảo hiểm khi đi mô tô/xe máy/xe đạp điện là vi phạm Luật Trật tự, an toàn giao thông đường bộ. Hành vi quay đầu bỏ chạy không chấp hành hiệu lệnh của CSGT còn có thể bị xử phạt nặng hơn (lỗi không chấp hành hiệu lệnh kiểm tra) và nếu gửi thông báo về trường sẽ ảnh hưởng đến đánh giá hạnh kiểm/rèn luyện.",
+                    solution: "Trước hết bạn cần giữ bình tĩnh. Nếu có giấy báo phạt nguội gửi về gia đình hoặc trường, hãy chủ động trình bày trung thực với bố mẹ và thầy cô chủ nhiệm để nhận lỗi và nộp phạt đúng quy định. Tuyệt đối không giấu giếm hay tiếp tục điều khiển xe khi chưa đủ điều kiện, chưa đội mũ bảo hiểm.",
+                    prevention: "1. Luôn đội mũ bảo hiểm đạt chuẩn, cài quai đúng cách dù quãng đường gần.\n2. Khi gặp CSGT, luôn chấp hành hiệu lệnh dừng xe bình tĩnh — hợp tác tốt giúp bạn an toàn và tránh lỗi nặng hơn.\n3. Đi xe phù hợp độ tuổi (học sinh THPT chưa đủ tuổi/chưa có bằng lái không đi xe trên 50cc)."
+                };
+            }
+            if (lower.includes('zalo') || lower.includes('facebook') || lower.includes('tiktok') || lower.includes('xúc phạm') || lower.includes('quay lén')) {
+                return {
+                    summary: "Bạn đang bị xúc phạm, bôi nhọ hoặc sử dụng hình ảnh trái phép trên mạng xã hội gây ảnh hưởng đến tinh thần và uy tín cá nhân.",
+                    legal: "Hành vi xúc phạm danh dự, nhân phẩm người khác hoặc đăng tải hình ảnh cá nhân khi chưa được đồng ý là vi phạm Bộ luật Dân sự (quyền về hình ảnh), Luật An ninh mạng và nội quy học sinh trường THPT Diễn Châu 4.",
+                    solution: "Hãy chụp màn hình, lưu lại toàn bộ tin nhắn, đường link, bình luận làm bằng chứng; không đôi co kích động lại trên mạng. Sau đó báo ngay cho bố mẹ, giáo viên chủ nhiệm hoặc Ban Tư vấn tâm lý nhà trường để được can thiệp kịp thời.",
+                    prevention: "1. Cài đặt quyền riêng tư cho tài khoản mạng xã hội.\n2. Luôn lưu giữ chứng cứ trước khi chặn hoặc báo cáo vi phạm.\n3. Chia sẻ sớm với người lớn đáng tin cậy thay vì chịu đựng một mình."
+                };
+            }
+            return {
+                summary: `Sự việc bạn vừa chia sẻ: "${prompt.slice(0, 140)}${prompt.length > 140 ? '...' : ''}" cần được xem xét bình tĩnh trên cả góc độ quy định nhà trường và pháp luật hiện hành.`,
+                legal: "Mọi hành vi trong môi trường học đường đều được điều chỉnh bởi Nội quy trường THPT Diễn Châu 4, Luật Giáo dục và các văn bản pháp luật liên quan (An ninh mạng, Giao thông, Dân sự) nhằm bảo vệ quyền lợi và sự an toàn của học sinh.",
+                solution: "Bạn nên giữ bình tĩnh, tránh phản ứng nóng nảy làm sự việc phức tạp hơn. Hãy trao đổi thẳng thắn với giáo viên chủ nhiệm, gia đình hoặc Ban Tư vấn tâm lý nhà trường để được lắng nghe và hướng dẫn hướng giải quyết văn minh nhất.",
+                prevention: "1. Suy nghĩ kỹ hậu quả trước khi hành động hoặc phát ngôn.\n2. Chủ động tìm hiểu nội quy nhà trường và kỹ năng tự bảo vệ bản thân.\n3. Khi gặp tình huống khó, luôn tìm đến thầy cô và gia đình sớm."
+            };
+        }
+
+        function displayResponse(data, isDemo = false) {
             resultArea.classList.remove('hidden');
+            const badge = isDemo
+                ? '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-main text-text-main text-[11px] font-black uppercase border border-text-main">🧪 Chế độ Xem trước (Demo) - Chưa lưu lên Google Sheet</div>'
+                : '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-main text-white text-[11px] font-black uppercase">✅ Tư vấn trực tiếp từ AI & Đã lưu Google Sheet</div>';
+
             aiResponse.innerHTML = `
-                <div class="grid gap-5">
-                    <div class="bg-white p-6 rounded-2xl border-2 border-teal-main border-b-4 shadow-sm">
-                        <h4 class="font-black text-teal-main flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
-                            <span class="w-8 h-8 bg-teal-main text-white border-2 border-teal-dark rounded-xl flex items-center justify-center text-sm">📌</span> 
+                <div class="flex justify-between items-center flex-wrap gap-2">${badge}</div>
+                <div class="grid gap-4">
+                    <div class="bg-white p-5 rounded-2xl border-2 border-teal-main border-b-4 shadow-sm">
+                        <h4 class="font-black text-teal-main flex items-center gap-3 mb-2.5 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-teal-main text-white border-2 border-teal-dark rounded-xl flex items-center justify-center text-sm">📌</span>
                             1. Tóm tắt vấn đề
                         </h4>
-                        <p class="text-text-main font-medium leading-relaxed">${data.summary || 'Đang cập nhật...'}</p>
+                        <p class="text-text-main text-sm md:text-base font-medium leading-relaxed whitespace-pre-line">${escapeHtml(data.summary || 'Đang cập nhật...')}</p>
                     </div>
-                    
-                    <div class="bg-white p-6 rounded-2xl border-2 border-gold-dark border-b-4 shadow-sm">
-                        <h4 class="font-black text-gold-dark flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
-                            <span class="w-8 h-8 bg-gold-main text-text-main border-2 border-text-main rounded-xl flex items-center justify-center text-sm">⚖️</span> 
+
+                    <div class="bg-white p-5 rounded-2xl border-2 border-gold-dark border-b-4 shadow-sm">
+                        <h4 class="font-black text-gold-dark flex items-center gap-3 mb-2.5 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-gold-main text-text-main border-2 border-text-main rounded-xl flex items-center justify-center text-sm">⚖️</span>
                             2. Góc nhìn pháp luật & Nội quy
                         </h4>
-                        <p class="text-text-main font-medium leading-relaxed">${data.legal || 'Đang phân tích...'}</p>
+                        <p class="text-text-main text-sm md:text-base font-medium leading-relaxed whitespace-pre-line">${escapeHtml(data.legal || 'Đang phân tích...')}</p>
                     </div>
 
-                    <div class="bg-teal-light p-6 rounded-2xl border-2 border-teal-main border-b-4 shadow-sm">
-                        <h4 class="font-black text-teal-dark flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
-                            <span class="w-8 h-8 bg-teal-main text-gold-main border-2 border-teal-dark rounded-xl flex items-center justify-center text-sm">🌱</span> 
+                    <div class="bg-teal-light p-5 rounded-2xl border-2 border-teal-main border-b-4 shadow-sm">
+                        <h4 class="font-black text-teal-dark flex items-center gap-3 mb-2.5 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-teal-main text-gold-main border-2 border-teal-dark rounded-xl flex items-center justify-center text-sm">🌱</span>
                             3. Hướng giải quyết văn minh
                         </h4>
-                        <p class="text-text-main font-medium leading-relaxed">${data.solution || 'Đang đề xuất...'}</p>
+                        <p class="text-text-main text-sm md:text-base font-medium leading-relaxed whitespace-pre-line">${escapeHtml(data.solution || 'Đang đề xuất...')}</p>
                     </div>
 
-                    <div class="bg-gold-light p-6 rounded-2xl border-2 border-gold-dark border-b-4 shadow-sm">
-                        <h4 class="font-black text-text-main flex items-center gap-3 mb-3 text-xs uppercase tracking-widest">
-                            <span class="w-8 h-8 bg-gold-main text-text-main border-2 border-text-main rounded-xl flex items-center justify-center text-sm">💡</span> 
+                    <div class="bg-gold-light p-5 rounded-2xl border-2 border-gold-dark border-b-4 shadow-sm">
+                        <h4 class="font-black text-text-main flex items-center gap-3 mb-2.5 text-xs uppercase tracking-widest">
+                            <span class="w-8 h-8 bg-gold-main text-text-main border-2 border-text-main rounded-xl flex items-center justify-center text-sm">💡</span>
                             4. Lời khuyên phòng ngừa cho học sinh Diễn Châu 4
                         </h4>
-                        <p class="text-text-main font-semibold leading-relaxed italic">${data.prevention || 'Đang tổng hợp...'}</p>
+                        <p class="text-text-main text-sm md:text-base font-semibold leading-relaxed italic whitespace-pre-line">${escapeHtml(data.prevention || 'Đang tổng hợp...')}</p>
                     </div>
                 </div>
             `;
+            resultMeta.textContent = isDemo
+                ? 'ℹ️ Kết quả đang hiển thị ở chế độ Demo cục bộ.'
+                : '🛡️ Dữ liệu được bảo mật & lưu trữ tại THPT Diễn Châu 4';
             resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
+
+        // Lưu và hiển thị lịch sử cục bộ
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveHistory(query, data, isDemo) {
+            try {
+                const list = loadHistory();
+                list.unshift({
+                    id: Date.now(),
+                    time: new Date().toLocaleString('vi-VN'),
+                    query,
+                    data,
+                    isDemo
+                });
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 6)));
+                renderHistory();
+            } catch (e) {}
+        }
+
+        function renderHistory() {
+            const list = loadHistory();
+            if (!list.length) {
+                historySection.classList.add('hidden');
+                return;
+            }
+            historySection.classList.remove('hidden');
+            historyList.innerHTML = list.map((item) => `
+                <button type="button" data-history-id="${item.id}" class="history-item text-left p-4 rounded-2xl bg-bg-3d hover:bg-teal-light border-2 border-teal-main/30 transition flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-teal-main">${escapeHtml(item.time)} ${item.isDemo ? '(Demo)' : ''}</p>
+                        <p class="text-sm font-bold text-text-main truncate mt-0.5">${escapeHtml(item.query)}</p>
+                    </div>
+                    <span class="text-xs font-black text-teal-main shrink-0">Xem lại &rarr;</span>
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.history-item').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.getAttribute('data-history-id'));
+                    const found = loadHistory().find((x) => x.id === id);
+                    if (found) {
+                        userQuery.value = found.query;
+                        charCount.textContent = `${found.query.length} / 1500`;
+                        displayResponse(found.data, found.isDemo);
+                    }
+                });
+            });
+        }
+
+        btnClearHistory.addEventListener('click', () => {
+            try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+            renderHistory();
+            showToast('Đã xóa lịch sử tư vấn trên máy!', '🗑️');
+        });
 
         // Xử lý sự kiện nhấn nút Gửi
         btnSubmit.addEventListener('click', async () => {
@@ -439,36 +685,53 @@
             }
 
             btnSubmit.disabled = true;
-            btnSubmitText.textContent = "Đang phân tích & lưu dữ liệu...";
+            btnSubmitText.textContent = 'Đang phân tích & lưu dữ liệu...';
             loader.classList.remove('hidden');
             resultArea.classList.add('hidden');
 
             try {
                 const data = await fetchAIResponse(query);
-                displayResponse(data);
+                displayResponse(data, false);
+                saveHistory(query, data, false);
                 showToast('Đã tư vấn xong và lưu vào Google Sheet!', '✅');
             } catch (error) {
-                aiResponse.innerHTML = `
-                    <div class="p-6 box-3d-gold text-text-main rounded-2xl font-bold text-center space-y-2">
-                        <div class="text-2xl">⚠️</div>
-                        <p>${error.message || 'Không thể kết nối tới Google Sheet. Bạn kiểm tra lại quyền triển khai Web App nhé!'}</p>
-                    </div>`;
+                const msg = error.message || 'Không thể kết nối tới Google Apps Script.';
                 resultArea.classList.remove('hidden');
+                aiResponse.innerHTML = `
+                    <div class="p-6 box-3d-gold text-text-main rounded-2xl font-bold text-center space-y-4">
+                        <div class="text-2xl">⚠️</div>
+                        <p class="text-sm md:text-base">${escapeHtml(msg)}</p>
+                        <p class="text-xs font-medium text-text-muted">Trong lúc chờ cập nhật bản Deploy trên Google Apps Script, bạn có thể xem thử bố cục tư vấn bằng nút bên dưới.</p>
+                        <button id="btn-run-demo" type="button" class="px-5 py-2.5 btn-3d-teal rounded-xl text-xs font-extrabold uppercase tracking-wider">🧪 Xem thử phản hồi mẫu (Demo)</button>
+                    </div>
+                `;
+                document.getElementById('btn-run-demo').addEventListener('click', () => {
+                    const demoData = generateDemoResponse(query);
+                    displayResponse(demoData, true);
+                    saveHistory(query, demoData, true);
+                    showToast('Đang hiển thị kết quả mẫu (Demo)', '🧪');
+                });
             } finally {
                 btnSubmit.disabled = false;
-                btnSubmitText.textContent = "Bắt đầu tư vấn ngay";
+                btnSubmitText.textContent = 'Bắt đầu tư vấn ngay';
                 loader.classList.add('hidden');
             }
         });
 
-        // Tích hợp nhận diện giọng nói tiếng Việt thực tế (Web Speech API)
+        // Cho phép Ctrl+Enter để gửi nhanh
+        userQuery.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                btnSubmit.click();
+            }
+        });
+
+        // Nhận diện giọng nói tiếng Việt (Web Speech API)
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition) {
             const recognition = new SpeechRecognition();
             recognition.lang = 'vi-VN';
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
-
             let isRecording = false;
 
             btnVoice.addEventListener('click', () => {
@@ -492,6 +755,7 @@
             recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
                 userQuery.value = userQuery.value ? `${userQuery.value} ${transcript}` : transcript;
+                charCount.textContent = `${userQuery.value.length} / 1500`;
                 showToast('Đã chuyển giọng nói thành văn bản!', '✅');
             };
 
@@ -505,22 +769,35 @@
             };
         } else {
             btnVoice.addEventListener('click', () => {
-                showToast('Trình duyệt của bạn chưa hỗ trợ nhập giọng nói, hãy gõ phím nhé!', 'ℹ️');
+                showToast('Trình duyệt chưa hỗ trợ nhập giọng nói, bạn hãy gõ phím nhé!', 'ℹ️');
                 userQuery.focus();
             });
         }
 
         // Xử lý các nút Tình huống mẫu
-        document.querySelectorAll('.case-btn').forEach(btn => {
+        document.querySelectorAll('.case-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
-                userQuery.value = btn.getAttribute('data-case');
+                const text = btn.getAttribute('data-case');
+                userQuery.value = text;
+                charCount.textContent = `${text.length} / 1500`;
+                document.getElementById('tu-van').scrollIntoView({ behavior: 'smooth', block: 'start' });
                 btnSubmit.click();
             });
         });
 
-        // Sao chép nội dung tư vấn
-        function copyResponse() {
+        // Sao chép kết quả
+        btnCopy.addEventListener('click', () => {
             const text = aiResponse.innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Đã sao chép nội dung tư vấn vào bộ nhớ tạm!', '📋');
+                }).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        });
+
+        function fallbackCopy(text) {
             const temp = document.createElement('textarea');
             temp.value = text;
             document.body.appendChild(temp);
@@ -530,12 +807,16 @@
             showToast('Đã sao chép nội dung tư vấn vào bộ nhớ tạm!', '📋');
         }
 
+        btnPrint.addEventListener('click', () => {
+            window.print();
+        });
+
         // Biểu đồ thống kê màu Xanh Teal & Vàng Gold
         const ctx = document.getElementById('issuesChart').getContext('2d');
         new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: ['Mạng xã hội', 'Bạo lực', 'Giao thông', 'Học tập', 'Khác'],
+                labels: ['Mạng xã hội', 'Bạo lực học đường', 'Giao thông', 'Nội quy & Học tập', 'Khác'],
                 datasets: [{
                     data: [42, 23, 18, 12, 5],
                     backgroundColor: ['#036F67', '#F6B23D', '#05968B', '#D9941E', '#7FA8A4'],
@@ -547,18 +828,22 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { 
-                        position: 'bottom', 
-                        labels: { 
-                            boxWidth: 12, 
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
                             color: '#16302E',
-                            font: { weight: 'bold', size: 11 } 
-                        } 
+                            font: { weight: 'bold', size: 11 }
+                        }
                     }
                 },
-                cutout: '68%'
+                cutout: '66%'
             }
         });
+
+        // Khởi tạo khi mở trang
+        renderHistory();
+        checkApiStatus(false);
     </script>
 </body>
 </html>
